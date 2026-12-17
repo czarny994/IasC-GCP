@@ -1,5 +1,6 @@
 # Local .terraform directories
 .terraform/
+.terragrunt-cache/
 
 # .tfstate files
 *.tfstate
@@ -42,3 +43,9 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout
+
+# TERRAGRUNT
+root.hcl
+
+# Local secret files
+*.secret
