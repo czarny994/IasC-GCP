@@ -1,0 +1,53 @@
+locals {
+  state_bucket_name = get_env("TF_STATE_BUCKET_NAME", "platform-tfstate")
+  // ----------------- General -----------------
+  project_id = ""
+  region     = ""
+  // ----------------- GitHub Workload Identity -----------------
+  github_action_sa_name         = "githubaction"
+  github_repository             = ""
+  workload_identity_pool_id     = "github-actions"
+  workload_identity_provider_id = "github"
+  workload_identity_issuer_uri  = "https://token.actions.githubusercontent.com"
+  github_action_project_roles   = ["roles/run.invoker"]
+  // ----------------- VPC -----------------
+  vpc                 = "paop-vpc"
+  vpc_subnet_name     = "paop-subnet"
+  vpc_subnet_ip_range = "10.100.0.0/24"
+  network_tags        = ["jumphost"]
+  nat_name            = "paop-nat"
+  router_name         = "paop-router"
+  // ----------------- GKE -----------------
+  gke_cluster = "gke-paoplatform-cluster"
+  // --- IP Ranges Pods ---
+  ip_range_pods      = "gke-pods-range"
+  ip_range_pods_cidr = "192.168.10.0/24"
+  // --- IP Ranges Services ---
+  ip_range_services      = "gke-services-range"
+  ip_range_services_cidr = "192.168.20.0/24"
+  // ---- GSA -----
+  sa_name              = "gsa-models-worker"
+  kubernetes_sa_name   = "modelsworker"
+  kubernetes_namespace = "dpc"
+  bucket_name          = "models-bucket-paoplatform"
+  storage_class        = "REGIONAL"
+  // ----------------- Cloud Run -----------------
+  pubsub_topic_id                 = "requirements-coverage-jobs"
+  github_token_secret_version     = ""
+  classifier_url                  = ""
+  artifact_registry_repository_id = "requirements-coverage"
+  image_tag                       = ""
+  deploy_cloud_run                = true
+  github_app_installation_id      = 
+  github_repo_name                = "requirements-coverage-gateway"
+  github_repo_uri                 = ""
+}
+
+remote_state {
+  backend = "gcs"
+  config = {
+    bucket = local.state_bucket_name
+    prefix = path_relative_to_include()
+  }
+}
+
