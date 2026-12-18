@@ -4,6 +4,12 @@ variable "githubaction" {
   description = "Service Account for Github Action"
 }
 
+variable "jumphost_service_account_id" {
+  default     = "jumphost-sa"
+  type        = string
+  description = "Service Account for Jumphost"
+}
+
 variable "project_id" {
   type = string
 }

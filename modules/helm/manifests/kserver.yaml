@@ -1,0 +1,124 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kserve-test
+---
+apiVersion: serving.kserve.io/v1alpha1
+kind: ClusterServingRuntime
+metadata:
+  name: kserve-predictiveserver
+  annotations:
+    serving.kserve.io/server-type: predictiveserver
+spec:
+  annotations:
+    prometheus.kserve.io/path: /metrics
+    prometheus.kserve.io/port: "8080"
+
+  containers:
+  - name: kserve-container
+    image: kserve/predictiveserver:v0.21.0
+    imagePullPolicy: IfNotPresent
+    args:
+    - --model_name={{.Name}}
+    - --model_dir=/mnt/models
+    - --http_port=8080
+    - --framework={{.Annotations.modelFormat}}
+    - --nthread=1
+    resources:
+      requests:
+        cpu: "1"
+        memory: 2Gi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+      privileged: false
+      runAsNonRoot: true
+
+  multiModel: false
+
+  protocolVersions:
+  - v1
+  - v2
+
+  supportedModelFormats:
+  - name: sklearn
+    version: "1"
+    autoSelect: true
+    priority: 3
+  - name: xgboost
+    version: "2"
+    autoSelect: false
+    priority: 3
+  - name: lightgbm
+    version: "4"
+    autoSelect: false
+    priority: 3
+---
+apiVersion: serving.kserve.io/v1alpha1
+kind: ClusterServingRuntime
+metadata:
+  name: deberta-huggingface-runtime
+  annotations:
+    serving.kserve.io/server-type: huggingfaceserver
+spec:
+  annotations:
+    prometheus.kserve.io/path: /metrics
+    prometheus.kserve.io/port: "8080"
+  supportedModelFormats:
+  - name: huggingface
+    version: "1"
+    autoSelect: false
+    priority: 1
+  protocolVersions:
+  - v1
+  - v2
+  containers:
+  - name: kserve-container
+    image: kserve/huggingfaceserver:v0.21.0
+    imagePullPolicy: IfNotPresent
+    args:
+    - --model_name={{.Name}}
+    - --task=sequence_classification
+    - --return_probabilities
+    resources:
+      requests:
+        cpu: "1"
+        memory: 2Gi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+      privileged: false
+      runAsNonRoot: true
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: deberta-v3-base-mnli
+  namespace: kserve-test
+  annotations:
+    serving.kserve.io/deploymentMode: Standard
+spec:
+  predictor:
+    model:
+      runtime: deberta-huggingface-runtime
+      modelFormat:
+        name: huggingface
+        version: "1"
+      resources:
+        requests:
+          cpu: "1"
+          memory: 2Gi
+        limits:
+          cpu: "1"
+          memory: 2Gi
+      storageUri: hf://MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli

@@ -46,6 +46,7 @@ terraform.rc
 
 # TERRAGRUNT
 root.hcl
+.terraform.lock.hcl
 
 # Local secret files
 *.secret

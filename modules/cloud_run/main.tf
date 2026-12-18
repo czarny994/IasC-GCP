@@ -15,11 +15,6 @@ resource "google_project_iam_member" "cloud_run_roles" {
   member  = "serviceAccount:${google_service_account.cloud_run_service_account.email}"
 }
 
-import {
-  to = google_cloudbuildv2_connection.github_connection
-  id = "projects/${var.project_id}/locations/${var.region}/connections/github-conn"
-}
-
 resource "google_cloudbuildv2_connection" "github_connection" {
   project  = var.project_id
   location = var.region
@@ -108,6 +103,74 @@ resource "google_cloudbuild_trigger" "build_image" {
   ]
 }
 
+resource "terraform_data" "initial_image_build" {
+  count = var.deploy_cloud_run ? 1 : 0
+
+  triggers_replace = [
+    google_cloudbuild_trigger.build_image.id,
+    var.image_tag,
+  ]
+
+  provisioner "local-exec" {
+    command = <<-EOT
+      set -eu
+      started_at="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+      gcloud builds triggers run "${google_cloudbuild_trigger.build_image.name}" \
+        --project="${var.project_id}" \
+        --region="${var.region}" \
+        --branch=main \
+        --quiet
+
+      build_id=""
+      attempt=0
+      while [ -z "$build_id" ] && [ "$attempt" -lt 30 ]; do
+        build_id="$(gcloud builds list \
+          --project="${var.project_id}" \
+          --region="${var.region}" \
+          --filter="buildTriggerId=${google_cloudbuild_trigger.build_image.trigger_id} AND createTime>$started_at" \
+          --limit=1 \
+          --sort-by='~createTime' \
+          --format='value(id)')"
+        attempt=$((attempt + 1))
+        if [ -z "$build_id" ]; then
+          sleep 2
+        fi
+      done
+      if [ -z "$build_id" ]; then
+        echo "Could not find the Cloud Build started by the Terraform trigger run" >&2
+        exit 1
+      fi
+
+      gcloud builds log "$build_id" \
+        --project="${var.project_id}" \
+        --region="${var.region}" \
+        --stream
+
+      build_status="$(gcloud builds describe "$build_id" \
+        --project="${var.project_id}" \
+        --region="${var.region}" \
+        --format='value(status)')"
+      if [ "$build_status" != "SUCCESS" ]; then
+        echo "Cloud Build $build_id completed with status: $build_status" >&2
+        exit 1
+      fi
+    EOT
+  }
+
+  depends_on = [google_cloudbuild_trigger.build_image]
+}
+
+data "google_artifact_registry_docker_image" "application" {
+  count = var.deploy_cloud_run ? 1 : 0
+
+  project       = var.project_id
+  location      = var.region
+  repository_id = var.artifact_registry_repository_id
+  image_name    = element(split("/", var.image_tag), length(split("/", var.image_tag)) - 1)
+
+  depends_on = [terraform_data.initial_image_build]
+}
+
 resource "google_cloud_run_v2_service" "cloud_run_service" {
   count               = var.deploy_cloud_run ? 1 : 0
   name                = "cloud-run-service"
@@ -139,7 +202,7 @@ resource "google_cloud_run_v2_service" "cloud_run_service" {
     }
 
     containers {
-      image = var.image_tag
+      image = data.google_artifact_registry_docker_image.application[0].self_link
       env {
         name  = "GCP_PROJECT_ID"
         value = var.project_id
@@ -162,5 +225,8 @@ resource "google_cloud_run_v2_service" "cloud_run_service" {
     }
   }
 
-  depends_on = [google_artifact_registry_repository.container_images]
+  depends_on = [
+    google_artifact_registry_repository.container_images,
+    google_project_iam_member.cloud_run_roles,
+  ]
 }
