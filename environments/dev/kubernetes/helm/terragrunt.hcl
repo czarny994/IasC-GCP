@@ -51,7 +51,12 @@ terraform {
 }
 
 inputs = {
-  cert_manager_version          = local.root.locals.cert_manager_version
-  kserve_version                = local.root.locals.kserve_version
-  jumphost_service_account_email = dependency.sa.outputs.jumphost_service_account_email
+  cert_manager_version            = local.root.locals.cert_manager_version
+  kserve_version                  = local.root.locals.kserve_version
+  jumphost_service_account_email  = dependency.sa.outputs.jumphost_service_account_email
+  project_id                      = local.root.locals.project_id
+  workload_identity_gcp_sa_name  = local.root.locals.workload_identity_gcp_sa_name
+  workload_identity_k8s_sa_name  = local.root.locals.workload_identity_k8s_sa_name
+  workload_identity_namespace    = local.root.locals.workload_identity_namespace
+  workload_identity_project_roles = local.root.locals.workload_identity_project_roles
 }

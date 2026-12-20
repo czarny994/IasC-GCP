@@ -25,3 +25,8 @@ variable "ip_range_pods" {
 variable "ip_range_services" {
   type = string
 }
+
+variable "gke_service_account_email" {
+  type        = string
+  description = "Email of the IAM service account attached to GKE nodes"
+}

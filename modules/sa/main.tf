@@ -73,3 +73,16 @@ resource "google_project_iam_member" "jumphost_gke_cluster_viewer" {
   role    = "roles/container.clusterViewer"
   member  = "serviceAccount:${google_service_account.jumphost.email}"
 }
+
+# ----------------------------- SA for GKE -----------------------------
+resource "google_service_account" "gke" {
+  project      = var.project_id
+  account_id   = var.gke_service_account_id
+  display_name = "Service Account for GKE"
+}
+
+resource "google_project_iam_member" "gke_service_account_roles" {
+  project = var.project_id
+  role    = "roles/container.defaultNodeServiceAccount"
+  member  = "serviceAccount:${google_service_account.gke.email}"
+}

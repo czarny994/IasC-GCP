@@ -19,6 +19,7 @@ module "kubernetes-engine" {
   enable_private_endpoint = true
   enable_private_nodes    = true
   master_ipv4_cidr_block  = "172.16.0.0/28"
+  identity_namespace      = "${var.project_id}.svc.id.goog"
 
   remove_default_node_pool = true
   initial_node_count       = 1
@@ -27,6 +28,7 @@ module "kubernetes-engine" {
 
   node_pools = [
     {
+      service_account = var.gke_service_account_email
       name            = "inference-pool"
       machine_type    = "e2-standard-2"
       node_locations  = "${var.region}-a"
@@ -41,4 +43,3 @@ module "kubernetes-engine" {
     },
   ]
 }
-

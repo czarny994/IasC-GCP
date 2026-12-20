@@ -86,3 +86,17 @@ the service account. The VM startup script installs the Google Cloud CLI and
 GKE auth plugin so `kubectl` can use the attached service account. The local
 Helm Terraform provider continues to use the local Google credentials and
 SOCKS5 tunnel.
+
+The GKE node pool uses a separate `gke-service-account`, created by the SA
+module and granted `roles/container.defaultNodeServiceAccount`. Terragrunt
+passes its email to the GKE module, which attaches it to the node pool. This
+identity is for GKE node system tasks; workloads should use Workload Identity
+Federation for GKE instead.
+
+The models worker uses the `modelsworker` Kubernetes service account in the
+`dpc` namespace, federated to the `gsa-models-worker` IAM service account by
+the GKE Workload Identity module. The module creates the
+`roles/iam.workloadIdentityUser` binding; `roles/pubsub.subscriber` is granted
+at project scope. The `pubsub` module creates the
+`gke-subscription-requirements-coverage-jobs` pull subscription on the
+`requirements-coverage-jobs` topic for the worker to consume messages.

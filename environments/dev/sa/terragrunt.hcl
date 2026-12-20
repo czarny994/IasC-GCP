@@ -18,4 +18,5 @@ inputs = {
   workload_identity_provider_id = local.root.locals.workload_identity_provider_id
   workload_identity_issuer_uri  = local.root.locals.workload_identity_issuer_uri
   roles                         = local.root.locals.github_action_project_roles
+  gke_service_account_id        = local.root.locals.gke_service_account_id
 }
