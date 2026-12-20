@@ -36,8 +36,3 @@ variable "workload_identity_issuer_uri" {
 variable "github_repository" {
   type = string
 }
-
-variable "gke_service_account_id" {
-  type        = string
-  description = "Account ID of the service account assigned to GKE nodes"
-}

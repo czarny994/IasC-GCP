@@ -11,27 +11,6 @@ terraform {
   }
 }
 
-resource "kubernetes_namespace_v1" "models_worker" {
-  metadata {
-    name = var.workload_identity_namespace
-  }
-}
-
-module "my-app-workload-identity" {
-  source  = "terraform-google-modules/kubernetes-engine/google//modules/workload-identity"
-  version = "47.0.0"
-
-  name        = var.workload_identity_k8s_sa_name
-  gcp_sa_name = var.workload_identity_gcp_sa_name
-  k8s_sa_name = var.workload_identity_k8s_sa_name
-  namespace   = var.workload_identity_namespace
-  project_id  = var.project_id
-
-  roles = var.workload_identity_project_roles
-
-  depends_on = [kubernetes_namespace_v1.models_worker]
-}
-
 data "google_service_account" "jumphost" {
   account_id = var.jumphost_service_account_email
 }

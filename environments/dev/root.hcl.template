@@ -26,15 +26,13 @@ locals {
   ip_range_services      = "gke-services-range"
   ip_range_services_cidr = "192.168.20.0/24"
   // ---- GSA -----
-  gke_service_account_id = "gke-service-account"
-  workload_identity_gcp_sa_name  = "gsa-models-worker"
-  workload_identity_k8s_sa_name  = "modelsworker"
-  workload_identity_namespace    = "dpc"
-  workload_identity_project_roles = ["roles/pubsub.subscriber"]
-  storage_class                  = "REGIONAL"
+  sa_name              = "gsa-models-worker"
+  kubernetes_sa_name   = "modelsworker"
+  kubernetes_namespace = "dpc"
+  bucket_name          = "models-bucket-paoplatform"
+  storage_class        = "REGIONAL"
   // ----------------- Cloud Run -----------------
   pubsub_topic_id                 = "requirements-coverage-jobs"
-  pubsub_subscription_id          = "gke-subscription-requirements-coverage-jobs"
   github_token_secret_version     = ""
   classifier_url                  = ""
   artifact_registry_repository_id = "requirements-coverage"

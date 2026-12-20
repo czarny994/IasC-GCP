@@ -11,7 +11,6 @@ terraform {
 }
 
 inputs = {
-  project_id        = local.root.locals.project_id
-  pubsub_name       = local.root.locals.pubsub_topic_id
-  subscription_name = local.root.locals.pubsub_subscription_id
+  project_id  = local.root.locals.project_id
+  pubsub_name = local.root.locals.pubsub_topic_id
 }
